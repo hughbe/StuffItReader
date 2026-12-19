@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using MacTypes;
 using StuffItReader.Utilities;
 
 namespace StuffItReader;
@@ -42,12 +43,12 @@ public struct StuffItArchiveFileHeader2
     /// <summary>
     /// The Mac OS file type.
     /// </summary>
-    public string Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// The Mac OS file creator.
     /// </summary>
-    public string Creator { get; }
+    public FourCharCode Creator { get; }
 
     /// <summary>
     /// The Mac OS Finder flags.
@@ -143,11 +144,11 @@ public struct StuffItArchiveFileHeader2
         offset += 2;
 
         // Mac OS file type
-        Type = SpanUtilities.ReadString(data, offset, 4);
+        Type = new FourCharCode(data[offset..]);
         offset += 4;
 
         // Mac OS file creator
-        Creator = SpanUtilities.ReadString(data, offset, 4);
+        Creator = new FourCharCode(data[offset..]);
         offset += 4;
 
         // Mac OS Finder flags

@@ -15,7 +15,8 @@ A lightweight .NET library for reading StuffIt archive files (.sit). StuffIt was
 - Extract data forks and resource forks
 - Preserve file metadata (type, creator, Finder flags, dates)
 - Support for nested directories
-- Depends only on `System.IO.Hashing` and [MacOSRoman](https://github.com/hughbe/MacOSRoman)
+- Depends only on `System.IO.Hashing`, [MacOSRoman](https://github.com/hughbe/MacOSRoman) and
+  [MacTypes](https://github.com/hughbe/MacTypes)
 - Built for .NET 10.0
 
 ## Installation
@@ -208,11 +209,11 @@ Represents a directory entry within the archive:
 Contains V1 file-level metadata:
 
 - `FileName` - File name (up to 63 characters)
-- `Type` - 4-character file type code (e.g., "TEXT", "APPL")
-- `Creator` - 4-character creator code (e.g., "MSWD", "ttxt")
+- `Type` - File type, a `FourCharCode` (e.g., "TEXT", "APPL")
+- `Creator` - Creator, a `FourCharCode` (e.g., "MSWD", "ttxt")
 - `FinderFlags` - Finder flags (invisible, locked, etc.)
-- `CreationDate` - File creation date
-- `ModificationDate` - File modification date
+- `CreationDate` - File creation date, a `MacTimestamp`
+- `ModificationDate` - File modification date, a `MacTimestamp`
 - `ResourceForkCompressionMethod` - Compression for resource fork
 - `DataForkCompressionMethod` - Compression for data fork
 
@@ -224,8 +225,8 @@ Contains V5 entry-level metadata:
 - `Version` - Entry version
 - `HeaderSize` - Size of the entry header
 - `Flags` - Entry flags (directory, encrypted, etc.)
-- `CreationDate` - Entry creation date
-- `ModificationDate` - Entry modification date
+- `CreationDate` - Entry creation date, a `MacTimestamp`
+- `ModificationDate` - Entry modification date, a `MacTimestamp`
 - `PreviousEntryOffset` - Offset to previous entry
 - `NextEntryOffset` - Offset to next entry
 - `DirectoryEntryOffset` - Offset to parent directory
