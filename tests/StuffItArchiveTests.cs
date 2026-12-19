@@ -211,11 +211,31 @@ public class StuffItArchiveTests
         }
     }
 
+    // Mac file names can hold characters that Windows refuses in a path, such as the carriage return that ends a
+    // folder's "Icon\r" file, and ':' or '?'. Replace them, and the trailing dots and spaces Windows drops, so the
+    // tests extract the same files on every platform.
+    private static string SafeFileName(string name)
+    {
+        Span<char> buffer = name.Length <= 256 ? stackalloc char[name.Length] : new char[name.Length];
+        for (int i = 0; i < name.Length; i++)
+        {
+            char c = name[i];
+            buffer[i] = c < ' ' || c is '<' or '>' or ':' or '"' or '/' or '\\' or '|' or '?' or '*' ? '_' : c;
+        }
+
+        for (int i = buffer.Length - 1; i >= 0 && buffer[i] is '.' or ' '; i--)
+        {
+            buffer[i] = '_';
+        }
+
+        return buffer.IsEmpty ? "_" : new string(buffer);
+    }
+
     private static void ExtractEntry(StuffItArchive archive, StuffItArchiveEntry entry, string outputDirectory)
     {
         if (entry is StuffItArchiveDirectory directory)
         {
-            var dirPath = Path.Combine(outputDirectory, entry.Name);
+            var dirPath = Path.Combine(outputDirectory, SafeFileName(entry.Name));
             Directory.CreateDirectory(dirPath);
             foreach (var child in archive.GetEntries(directory))
             {
@@ -225,27 +245,27 @@ public class StuffItArchiveTests
         else if (entry is StuffItArchiveFile file)
         {
             // Extract data fork (compressed)
-            var dataForkCompressedPath = Path.Combine(outputDirectory, entry.Name + ".data.sit");
+            var dataForkCompressedPath = Path.Combine(outputDirectory, SafeFileName(entry.Name) + ".data.sit");
             using var dataForkCompressedOutputStream = File.Create(dataForkCompressedPath);
             archive.ReadCompressedDataFork(file, dataForkCompressedOutputStream);
 
             // Extract resource fork (compressed) if present
             if (file.ResourceForkCompressedLength > 0)
             {
-                var resourceForkCompressedPath = Path.Combine(outputDirectory, entry.Name + ".rsrc.sit");
+                var resourceForkCompressedPath = Path.Combine(outputDirectory, SafeFileName(entry.Name) + ".rsrc.sit");
                 using var resourceForkCompressedOutputStream = File.Create(resourceForkCompressedPath);
                 archive.ReadCompressedResourceFork(file, resourceForkCompressedOutputStream);
             }
 
             // Extract data fork (decompressed)
-            var dataForkPath = Path.Combine(outputDirectory, entry.Name);
+            var dataForkPath = Path.Combine(outputDirectory, SafeFileName(entry.Name));
             using var dataForkOutputStream = File.Create(dataForkPath);
             archive.ReadDecompressedDataFork(file, dataForkOutputStream);
 
             // Extract resource fork (decompressed) if present
             if (file.ResourceForkUncompressedLength > 0)
             {
-                var resourceForkPath = Path.Combine(outputDirectory, entry.Name + ".rsrc");
+                var resourceForkPath = Path.Combine(outputDirectory, SafeFileName(entry.Name) + ".rsrc");
                 using var resourceForkOutputStream = File.Create(resourceForkPath);
                 archive.ReadDecompressedResourceFork(file, resourceForkOutputStream);
             }
