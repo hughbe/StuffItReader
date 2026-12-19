@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using MacOSRoman;
 using StuffItReader.Utilities;
 
 namespace StuffItReader;
@@ -132,15 +132,15 @@ public struct StuffItArchiveEntryHeaderV1
         offset += 1;
 
         // File name (remaning bytes are zero)
-        FileName = Encoding.ASCII.GetString(data.Slice(offset, FileNameLength));
+        FileName = MacRoman.GetString(data.Slice(offset, FileNameLength));
         offset += 63;
 
         // Mac OS file type
-        Type = Encoding.ASCII.GetString(data.Slice(offset, 4));
+        Type = MacRoman.GetString(data.Slice(offset, 4));
         offset += 4;
 
         // Mac OS file creator
-        Creator = Encoding.ASCII.GetString(data.Slice(offset, 4));
+        Creator = MacRoman.GetString(data.Slice(offset, 4));
         offset += 4;
 
         // Mac OS Finder flags

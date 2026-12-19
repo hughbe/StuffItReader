@@ -47,6 +47,18 @@ public class StuffItArchiveTests
     }
 
     [Fact]
+    public void GetEntries_MacOSRomanName_DecodesTheTradeMarkSign()
+    {
+        // The names hold Mac OS Roman byte 0xAA, the trade mark sign, which ASCII decoding turned into '?'.
+        using var stream = File.OpenRead(Path.Combine("Samples", "DART-153.sit"));
+        var archive = new StuffItArchive(stream);
+        var folder = archive.GetRootEntries().OfType<StuffItArchiveDirectory>().Single(entry => entry.Name == "DART-153");
+
+        Assert.Contains(archive.GetEntries(folder), entry => entry.Name == "DART™ 1.5.3 ReadMe.txt");
+        Assert.Contains(archive.GetEntries(folder), entry => entry.Name == "DART™ 1.5.3.image");
+    }
+
+    [Fact]
     public void Ctor_NullStream_ThrowsArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>("stream", () => new StuffItArchive(null!));
