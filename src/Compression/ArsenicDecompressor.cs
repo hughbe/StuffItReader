@@ -1,3 +1,4 @@
+using System.IO.Hashing;
 using System.Buffers;
 using System.Runtime.CompilerServices;
 
@@ -73,7 +74,8 @@ internal sealed class ArsenicDecompressor
     private int _count;
     private byte _last;
 
-    private uint _crc;
+    // The CRC-32 of the output, which the stream stores after the last block.
+    private readonly Crc32 _crc = new();
     private uint _compCrc;
 
     public ArsenicDecompressor(Stream stream)
@@ -120,7 +122,7 @@ internal sealed class ArsenicDecompressor
         // Use ArrayPool for block buffer
         _block = ArrayPool<byte>.Shared.Rent(_blockSize);
 
-        _crc = 0xFFFFFFFF;
+        _crc.Reset();
         _compCrc = 0;
 
         _endOfBlocks = NextArithmeticSymbol(_initialModel) != 0;
@@ -137,13 +139,14 @@ internal sealed class ArsenicDecompressor
                 ReadBlock();
                 
                 // Output bytes with buffering
-                while (_byteCount < _numBytes)
+                while (_byteCount < _numBytes || _repeat > 0)
                 {
                     byte b = ProduceByte();
                     outputBuffer[outputBufferPos++] = b;
                     
                     if (outputBufferPos >= OutputBufferSize)
                     {
+                        _crc.Append(outputBuffer.AsSpan(0, outputBufferPos));
                         output.Write(outputBuffer, 0, outputBufferPos);
                         outputBufferPos = 0;
                     }
@@ -153,6 +156,7 @@ internal sealed class ArsenicDecompressor
             // Flush remaining output
             if (outputBufferPos > 0)
             {
+                _crc.Append(outputBuffer.AsSpan(0, outputBufferPos));
                 output.Write(outputBuffer, 0, outputBufferPos);
             }
         }
@@ -167,12 +171,11 @@ internal sealed class ArsenicDecompressor
             }
         }
 
-        // Verify CRC
-        // TODO: Fix CRC calculation - currently disabled
-        // if (_compCrc != ~_crc)
-        // {
-        //     throw new InvalidDataException($"CRC mismatch: expected 0x{_compCrc:X8}, got 0x{~_crc:X8}");
-        // }
+        uint crc = _crc.GetCurrentHashAsUInt32();
+        if (_compCrc != crc)
+        {
+            throw new InvalidDataException($"CRC mismatch: expected 0x{_compCrc:X8}, got 0x{crc:X8}");
+        }
     }
 
     private void ReadBlock()
@@ -334,9 +337,6 @@ internal sealed class ArsenicDecompressor
             }
         }
 
-        // Update CRC
-        _crc = Crc32Table[(_crc ^ outByte) & 0xFF] ^ (_crc >> 8);
-
         return outByte;
     }
 
@@ -393,33 +393,5 @@ internal sealed class ArsenicDecompressor
         }
 
         return transform;
-    }
-
-    // CRC-32 table for polynomial 0xEDB88320
-    private static readonly uint[] Crc32Table = GenerateCrc32Table();
-
-    private static uint[] GenerateCrc32Table()
-    {
-        var table = new uint[256];
-        const uint polynomial = 0xEDB88320;
-
-        for (uint i = 0; i < 256; i++)
-        {
-            uint crc = i;
-            for (int j = 0; j < 8; j++)
-            {
-                if ((crc & 1) != 0)
-                {
-                    crc = (crc >> 1) ^ polynomial;
-                }
-                else
-                {
-                    crc >>= 1;
-                }
-            }
-            table[i] = crc;
-        }
-
-        return table;
     }
 }
