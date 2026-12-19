@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using MacTypes;
-using StuffItReader.Utilities;
 
 namespace StuffItReader;
 

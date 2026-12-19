@@ -2,7 +2,6 @@ using System.Buffers.Binary;
 using System.Diagnostics.Contracts;
 using System.Drawing;
 using StuffItReader.Compression;
-using StuffItReader.Utilities;
 
 namespace StuffItReader;
 

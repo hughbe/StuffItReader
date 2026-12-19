@@ -2,7 +2,6 @@ using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO.Hashing;
 using MacTypes;
-using StuffItReader.Utilities;
 
 namespace StuffItReader;
 
