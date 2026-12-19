@@ -15,7 +15,7 @@ A lightweight .NET library for reading StuffIt archive files (.sit). StuffIt was
 - Extract data forks and resource forks
 - Preserve file metadata (type, creator, Finder flags, dates)
 - Support for nested directories
-- Zero external dependencies (core library)
+- Depends only on `System.IO.Hashing` and [MacOSRoman](https://github.com/hughbe/MacOSRoman)
 - Built for .NET 10.0
 
 ## Installation

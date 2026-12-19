@@ -1,3 +1,5 @@
+using MacOSRoman;
+
 namespace StuffItReader.Utilities;
 
 /// <summary>
@@ -7,7 +9,7 @@ internal static class SpanUtilities
 {
     public static string ReadString(ReadOnlySpan<byte> data, int offset, int length)
     {
-        return System.Text.Encoding.ASCII.GetString(data.Slice(offset, length));
+        return MacRoman.GetString(data.Slice(offset, length));
     }
 
     public static DateTime ReadMacOSDate(ReadOnlySpan<byte> data, int offset)
