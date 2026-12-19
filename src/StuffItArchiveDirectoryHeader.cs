@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Diagnostics.Contracts;
-using StuffItReader.Utilities;
+using MacOSRoman;
 
 namespace StuffItReader;
 
@@ -89,7 +89,7 @@ public struct StuffItArchiveDirectoryHeader
         offset += 2;
 
         // Folder name
-        Name = SpanUtilities.ReadString(data, offset, entryHeader.NameLength);
+        Name = MacRoman.GetString(data.Slice(offset, entryHeader.NameLength));
         offset += entryHeader.NameLength;
 
         if (offset < data.Length)
@@ -103,7 +103,7 @@ public struct StuffItArchiveDirectoryHeader
             offset += 2;
 
             // Comment
-            Comment = SpanUtilities.ReadString(data, offset, CommentLength);
+            Comment = MacRoman.GetString(data.Slice(offset, CommentLength));
             offset += CommentLength;
         }
         else

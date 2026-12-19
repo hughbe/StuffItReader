@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO.Hashing;
-using StuffItReader.Utilities;
+using MacTypes;
 
 namespace StuffItReader;
 
@@ -48,12 +48,12 @@ public struct StuffItArchiveEntryHeaderV5
     /// <summary>
     /// The creation date of the entry.
     /// </summary>
-    public DateTime CreationDate { get; }
+    public MacTimestamp CreationDate { get; }
 
     /// <summary>
     /// The modification date of the entry.
     /// </summary>
-    public DateTime ModificationDate { get; }
+    public MacTimestamp ModificationDate { get; }
 
     /// <summary>
     /// The offset of the previous entry in the archive.
@@ -124,11 +124,11 @@ public struct StuffItArchiveEntryHeaderV5
         offset += 1;
 
         // Creation date (Mac OS format)
-        CreationDate = SpanUtilities.ReadMacOSDate(data, offset);
+        CreationDate = new MacTimestamp(data[offset..]);
         offset += 4;
 
         // Modification date (Mac OS format)
-        ModificationDate = SpanUtilities.ReadMacOSDate(data, offset);
+        ModificationDate = new MacTimestamp(data[offset..]);
         offset += 4;
 
         // Offset of previous entry

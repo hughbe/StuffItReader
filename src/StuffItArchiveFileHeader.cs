@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using StuffItReader.Utilities;
+using MacOSRoman;
 
 namespace StuffItReader;
 
@@ -116,7 +116,7 @@ public struct StuffItArchiveFileHeader
         offset += PasswordLength;
 
         // Filename
-        Name = SpanUtilities.ReadString(data, offset, entryHeader.NameLength);
+        Name = MacRoman.GetString(data.Slice(offset, entryHeader.NameLength));
         offset += entryHeader.NameLength;
 
         // Additional comment info.
@@ -131,7 +131,7 @@ public struct StuffItArchiveFileHeader
             offset += 2;
 
             // Comment
-            Comment = SpanUtilities.ReadString(data, offset, CommentLength.Value);
+            Comment = MacRoman.GetString(data.Slice(offset, CommentLength.Value));
             offset += CommentLength.Value;
         }
         else

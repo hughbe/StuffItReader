@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using MacOSRoman;
-using StuffItReader.Utilities;
+using MacTypes;
 
 namespace StuffItReader;
 
@@ -38,12 +38,12 @@ public struct StuffItArchiveEntryHeaderV1
     /// <summary>
     /// The file type.
     /// </summary>
-    public string Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// The file creator.
     /// </summary>
-    public string Creator { get; }
+    public FourCharCode Creator { get; }
 
     /// <summary>
     /// The Finder flags.
@@ -53,12 +53,12 @@ public struct StuffItArchiveEntryHeaderV1
     /// <summary>
     /// The creation date.
     /// </summary>
-    public DateTime CreationDate { get; }
+    public MacTimestamp CreationDate { get; }
 
     /// <summary>
     /// The modification date.
     /// </summary>
-    public DateTime ModificationDate { get; }
+    public MacTimestamp ModificationDate { get; }
 
     /// <summary>
     /// The uncompressed length of the resource fork.
@@ -136,11 +136,11 @@ public struct StuffItArchiveEntryHeaderV1
         offset += 63;
 
         // Mac OS file type
-        Type = MacRoman.GetString(data.Slice(offset, 4));
+        Type = new FourCharCode(data[offset..]);
         offset += 4;
 
         // Mac OS file creator
-        Creator = MacRoman.GetString(data.Slice(offset, 4));
+        Creator = new FourCharCode(data[offset..]);
         offset += 4;
 
         // Mac OS Finder flags
@@ -148,11 +148,11 @@ public struct StuffItArchiveEntryHeaderV1
         offset += 2;
 
         // Creation date (Mac OS format)
-        CreationDate = SpanUtilities.ReadMacOSDate(data, offset);
+        CreationDate = new MacTimestamp(data[offset..]);
         offset += 4;
 
         // Modification date (Mac OS format)
-        ModificationDate = SpanUtilities.ReadMacOSDate(data, offset);
+        ModificationDate = new MacTimestamp(data[offset..]);
         offset += 4;
 
         // Resource fork uncompressed length

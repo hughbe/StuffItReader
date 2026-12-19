@@ -59,6 +59,21 @@ public class StuffItArchiveTests
     }
 
     [Fact]
+    public void GetEntries_ReadsTypeCreatorAndDates()
+    {
+        using var stream = File.OpenRead(Path.Combine("Samples", "DART-153.sit"));
+        var archive = new StuffItArchive(stream);
+        var folder = archive.GetRootEntries().OfType<StuffItArchiveDirectory>().Single(entry => entry.Name == "DART-153");
+        var readMe = archive.GetEntries(folder).Single(entry => entry.Name == "DART™ 1.5.3 ReadMe.txt").EntryHeaderV1;
+
+        Assert.Equal("TEXT", readMe.Type);
+        Assert.Equal("R*ch", readMe.Creator);
+        Assert.Equal(new DateTime(1994, 2, 16, 16, 8, 27), readMe.CreationDate.ToDateTime());
+        Assert.Equal(DateTimeKind.Unspecified, readMe.CreationDate.ToDateTime().Kind);
+        Assert.Equal(new DateTime(2018, 2, 25, 12, 55, 8), readMe.ModificationDate.ToDateTime());
+    }
+
+    [Fact]
     public void Ctor_NullStream_ThrowsArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>("stream", () => new StuffItArchive(null!));
